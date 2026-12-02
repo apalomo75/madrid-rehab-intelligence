@@ -7,7 +7,7 @@ from importlib.resources import files
 import streamlit as st
 
 from .i18n import language_selector, t
-from .navigation import PRIMARY, open_product
+from .navigation import PRIMARY, TERRITORIAL, open_product
 
 MAP_URI = "data:image/svg+xml;base64," + b64encode(
     files("madrid_rehab").joinpath("assets", "madrid_layers.svg").read_bytes()
@@ -166,7 +166,7 @@ body:has(.st-key-welcome) [data-testid="stHeader"] { background: transparent; }
 """
 
 
-def render():
+def render(*, territorial=False):
     st.html(STYLE)
     with st.container(key="welcome"):
         with st.container(key="welcome_hero"):
@@ -185,14 +185,15 @@ def render():
             f"<figcaption>{escape(t('welcome.map_caption'))}</figcaption></figure>"
         )
         with st.container(key="welcome_cards"):
-            cards = zip(
-                st.columns(3),
-                PRIMARY,
-                ("explore", "address", "about"),
-                ("map", "search", "info"),
-                strict=True,
-            )
-            for column, route, name, icon in cards:
+            cards = [
+                (PRIMARY[0], "explore", "map"),
+                (PRIMARY[1], "address", "search"),
+                (PRIMARY[2], "about", "info"),
+            ]
+            if territorial:
+                cards.append((TERRITORIAL, "territorial", "bar_chart"))
+            columns = st.columns(len(cards))
+            for column, (route, name, icon) in zip(columns, cards, strict=True):
                 column.button(
                     f"**{t(f'nav.{name}')}**  \n{t(f'welcome.{name}')}",
                     icon=f":material/{icon}:",

@@ -1,0 +1,12 @@
+{
+  "status": "pending",
+  "owner_reviewed": false,
+  "rights_holder": "",
+  "source_url": "https://visorrehabilitaprtrmadrid.coam.org/api/main.cgi?method=resum&pr=all",
+  "dataset_sha256": "03b6273b8a9c2f53e2fdc211c44fe495176d44aaa4727f7714ac43d4623adc36",
+  "document_sha256": "",
+  "decision_date": "",
+  "terms": "",
+  "scope": ["derived_records", "locations", "amounts", "cadastral_links", "public_web"],
+  "attribution": ""
+}

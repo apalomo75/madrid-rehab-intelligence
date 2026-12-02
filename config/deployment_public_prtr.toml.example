@@ -1,0 +1,10 @@
+# Public release v1.03. URL becomes available only after the owner publishes the Release.
+# No credentials or personal authorization documents belong here.
+MADRID_REHAB_PUBLIC = "1"
+MADRID_REHAB_OFFLINE = "1"
+MADRID_REHAB_DEV = "0"
+MADRID_REHAB_DEMO = "0"
+MADRID_REHAB_PILOT = "0"
+MADRID_REHAB_BUNDLE_URL = "https://github.com/apalomo75/madrid-rehab-intelligence/releases/download/madrid-rehab-v1.03/madrid_rehab_v1_03.tar.gz"
+MADRID_REHAB_BUNDLE_SHA256 = "cd600739c59ed6aa4ba7ce68967337d049fd88880d875066da27d0978d932b74"
+MADRID_REHAB_BUNDLE_DIR = "data/deployment/cloud_v1_03"

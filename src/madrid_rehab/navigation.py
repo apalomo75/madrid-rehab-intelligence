@@ -7,6 +7,7 @@ from .i18n import ui as st
 HOME = "Inicio"
 PRIMARY = ("Explorar inmuebles", "Buscar por dirección", "Acerca del proyecto")
 ROUTES = (HOME, *PRIMARY)
+TERRITORIAL = "Inteligencia territorial"
 POSTAL_WIDGETS = {
     "postal_municipality",
     "postal_street",
@@ -49,7 +50,19 @@ def open_product(view):
     st.session_state["city_navigation"] = view
 
 
-def main_view():
+def territorial_available():
+    if (
+        os.environ.get("MADRID_REHAB_TERRITORIAL") != "1"
+        or os.environ.get("MADRID_REHAB_PUBLIC") == "1"
+    ):
+        return False
+    from .territorial_view import territorial_ready
+
+    return territorial_ready()
+
+
+def main_view(*, territorial=False):
+    routes = (*ROUTES, TERRITORIAL) if territorial else ROUTES
     legacy = st.session_state.get("city_navigation")
     if (
         legacy in TECHNICAL
@@ -57,11 +70,11 @@ def main_view():
         and os.environ.get("MADRID_REHAB_PUBLIC") != "1"
     ):
         st.session_state["technical_navigation"] = legacy
-    if st.session_state.get("city_navigation") not in ROUTES:
+    if st.session_state.get("city_navigation") not in routes:
         st.session_state["city_navigation"] = HOME
 
     view = st.sidebar.radio(
-        "Navegación", ROUTES, key="city_navigation", on_change=remember_product_context
+        "Navegación", routes, key="city_navigation", on_change=remember_product_context
     )
     saved = {PRIMARY[0]: "explorer_saved_context", PRIMARY[1]: "address_saved_widgets"}
     if view in saved and st.session_state.get("product_previous_view") != view:

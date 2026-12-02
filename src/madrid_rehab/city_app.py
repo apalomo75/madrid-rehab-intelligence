@@ -165,17 +165,24 @@ def main():
     )
     from .i18n import language_selector
 
-    from .navigation import HOME, main_view
+    from .navigation import HOME, TERRITORIAL, main_view, territorial_available
 
     demo = os.environ.get("MADRID_REHAB_DEMO") == "1" and (
         st.sidebar.radio("Modo", ["Demostración", "Analista"], key="demo_mode") == "Demostración"
     )
     if not demo:
-        view = main_view()
+        territorial = territorial_available()
+        view = main_view(territorial=territorial)
         if view == HOME:
             from .welcome_view import render
 
-            render()
+            render(territorial=territorial)
+            return
+        if view == TERRITORIAL:
+            from .territorial_view import render_territorial_intelligence
+
+            language_selector()
+            render_territorial_intelligence()
             return
 
     language_selector()

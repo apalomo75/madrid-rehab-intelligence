@@ -1,0 +1,24 @@
+# Sesión 45 · Fuentes profesionales
+
+Muestra inicial de seis entidades, tres despachos y tres empresas rehabilitadoras, comprobada el 30 de noviembre de 2026. La revisión manual utilizó páginas propias y una noticia del proveedor participante en el proyecto de Aluche. Se conservan los canales profesionales generales publicados por las entidades. La fecha indica cuándo se comprobó la fuente.
+
+| Fuente primaria | Cobertura y evidencia conservadas |
+| --- | --- |
+| [Prieto Jimeno](https://www.afcprieto.es/) | Oficina en Águilas y servicio declarado en Águilas, Aluche y Cuatro Vientos. |
+| [TGF Administradores de Fincas](https://www.tgfadministradoresdefincas.es/contact/) | Oficina en Parla y servicio general de administración de comunidades. |
+| [Gesyfin Administración de Fincas](https://www.gesyfinadministracion.es/) | Oficina en Getafe y servicios de administración y seguimiento de obras. |
+| [REDISUR Obras Generales](https://www.redisur.es/empresa) | Oficina en Parla. Especialidades en eficiencia energética, fachadas y cubiertas. Las ubicaciones de la galería requieren cotejo antes de atribuir nuevas actuaciones. |
+| [Grupo Ureka](https://www.grupoureka.com/) · [Contacto](https://www.grupoureka.com/contacto-presupuesto/) · [Aviso legal](https://www.grupoureka.com/politica-de-privacidad/) · [Proyecto Aluche](https://esp.sika.com/es/noticias/Sika-y-Grupo-Ureka-impulsan-un-modelo-en-la-rehabilitacion-y-regeneracion-urbana-de-Aluche-para-mantener-su-identidad-de-barrio.html) | Oficina en Alcorcón. Sika, participante en el proyecto, documenta la presentación en Aluche. El anuncio no acredita una adjudicación ni una obra terminada. |
+| [Grupo Illescas Rehabilitaciones](https://grupoillescas.com/quienes-somos) | Oficina en Madrid y cobertura de servicio declarada a escala municipal y autonómica. La empresa describe trabajos ejecutados en Vallehermoso y Ciudad Lineal, conservados como evidencia de fuente propia. |
+
+La muestra contiene seis oficinas, cinco declaraciones de servicio, un proyecto documentado por una parte participante y dos relatos de obra ejecutada de fuente propia. Se acreditan cuatro municipios con oficina, cuatro barrios con alguna evidencia localizada y un distrito con evidencia específica sin barrio identificado. La muestra carece de confirmación independiente de obra terminada, adjudicación de vivienda, comunidad administrada o relación entre despachos y rehabilitadoras.
+
+La búsqueda por zona muestra los vínculos a ese nivel y a niveles menores incluidos. Una declaración autonómica se conserva en la ficha regional y una oficina municipal sin distrito acreditado se conserva en la ficha municipal. El directorio carece de coordenadas verificadas y sus contactos se presentan en la ficha territorial.
+
+El [buscador de CAFMadrid](https://cafmadrid.es/su-administrador-esta-colegiado/) permite comprobar manualmente la colegiación. CAFMadrid limita los fines comerciales o publicitarios de los datos personales del listado. La muestra prescinde del listado y de sus contactos. Para reutilización comercial sistemática habría que comprobar una autorización aplicable. La Plataforma de Contratación aporta documentación de contratos públicos, pero el requerimiento examinado sólo recogía una propuesta de adjudicación de un acuerdo marco de reforma de viviendas de EMVS sin obra localizada. La muestra prescinde de esas empresas y de los pliegos de edificios no residenciales. [Expediente EMVS 064/2025](https://contrataciondelestado.es/FileSystem/servlet/GetDocumentByIdServlet?DocumentIdParam=VX120ZyEMsevujGD5du3V2AMUXTlJsUBl2H2hOex7x21XZgywa2UtGlPtTNFAB%2FUO74lDk92CWElJC87X9ve96asC8ti26miSLAfrGdF76%2BHAj0WEJrB5sP7amrh2jBD&cifrado=QUC1GjXXSiLkydRHJBmbpw%3D%3D)
+
+## Datos locales y reproducción
+
+La vista lee `data/private/session_45/professionals.json` desde la raíz del proyecto. El archivo está ignorado por Git y puede sustituirse por otra ruta privada con `MADRID_REHAB_PROFESSIONALS_PATH`. Con `MADRID_REHAB_PUBLIC=1` el lector devuelve un directorio vacío antes de acceder al archivo. La muestra es manual, sin extracción automatizada, envíos ni consultas a las webs desde la aplicación.
+
+Para reproducirla, revisar los enlaces de la tabla y transcribir los campos vigentes siguiendo el esquema de `session45_professionals.py`. El documento JSON usa `schema_version: 1`, `visibility: "private"` y una lista `professionals`. Cada entrada usa identificador estable, nombre, categoría, web, fuente HTTPS, fecha de revisión ISO, servicios y una lista de vínculos. El vínculo conserva clase, nombre de área, URL, calidad declarada o documental y códigos oficiales INE, de distrito y de barrio según proceda. Los nombres, los canales de contacto y las descripciones adicionales se pueden completar localmente. Las comprobaciones automatizadas usan datos sintéticos.

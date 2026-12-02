@@ -169,6 +169,11 @@ MESSAGES = {
     },
     "nav.explore": {"es": "Explorar inmuebles", "en": "Explore properties"},
     "nav.address": {"es": "Buscar por dirección", "en": "Search by address"},
+    "nav.territorial": {"es": "Inteligencia territorial", "en": "Territorial Intelligence"},
+    "welcome.territorial": {
+        "es": "Explora financiación, rehabilitación y profesionales por zona para 2027–2028.",
+        "en": "Explore funding, rehabilitation indicators and professionals by area for 2027–2028.",
+    },
     "nav.about": {"es": "Acerca del proyecto", "en": "About the project"},
     "message.0003": {"es": "Consulta técnica · direcciones", "en": "Technical address search"},
     "message.0004": {"es": "Explorar municipios", "en": "Explore municipalities"},

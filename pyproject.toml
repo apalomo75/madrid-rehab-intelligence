@@ -20,6 +20,9 @@ madrid-rehab = "madrid_rehab.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+madrid_rehab = ["assets/*.svg"]
+
 [tool.ruff]
 line-length = 100
 

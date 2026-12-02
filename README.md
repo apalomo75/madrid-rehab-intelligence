@@ -519,3 +519,7 @@ La nueva release `data/deployment/madrid_rehab_v1_03/` habilita NextGenerationEU
 ### Sesión 35 · barrios oficiales y páginas del mapa
 
 Revisión local del candidato con 131 barrios oficiales de Madrid, selectores Municipio → Distrito → Barrio y paginación bajo el mapa. Comandos exactos de preparación offline, pruebas, benchmark y servidor en [docs/sesion_35_barrios_paginacion.md](docs/sesion_35_barrios_paginacion.md). El candidato `data/deployment/madrid_rehab_v1_04_candidate_01/` conserva v1_03 y sus autorizaciones; no es una publicación. No hay dependencias nuevas. Revisión visual pendiente de Chromium.
+
+## Sesión 38 · Pantalla de bienvenida
+
+La ruta inicial presenta el proyecto en español e inglés y da acceso al mapa, la búsqueda por dirección y las fuentes. Los comandos de revisión local con el paquete v1.04 y las pruebas están en [la documentación de la sesión 38](docs/sesion_38_pantalla_bienvenida.md).
