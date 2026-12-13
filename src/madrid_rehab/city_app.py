@@ -165,18 +165,25 @@ def main():
     )
     from .i18n import language_selector
 
-    from .navigation import HOME, TERRITORIAL, main_view, territorial_available
+    from .navigation import ARCHIVE_S71, HOME, TERRITORIAL, main_view, territorial_available
+    from .s71_web_data import enabled as archive_enabled
 
     demo = os.environ.get("MADRID_REHAB_DEMO") == "1" and (
         st.sidebar.radio("Modo", ["Demostración", "Analista"], key="demo_mode") == "Demostración"
     )
     if not demo:
         territorial = territorial_available()
-        view = main_view(territorial=territorial)
+        view = main_view(territorial=territorial, archive_s71=archive_enabled())
         if view == HOME:
             from .welcome_view import render
 
             render(territorial=territorial)
+            return
+        if view == ARCHIVE_S71:
+            from .s71_web_view import render
+
+            language_selector()
+            render()
             return
         if view == TERRITORIAL:
             from .territorial_view import render_territorial_intelligence

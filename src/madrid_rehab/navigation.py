@@ -8,6 +8,7 @@ HOME = "Inicio"
 PRIMARY = ("Explorar inmuebles", "Buscar por dirección", "Acerca del proyecto")
 ROUTES = (HOME, *PRIMARY)
 TERRITORIAL = "Inteligencia territorial"
+ARCHIVE_S71 = "Archivo documental S71"
 POSTAL_WIDGETS = {
     "postal_municipality",
     "postal_street",
@@ -61,8 +62,10 @@ def territorial_available():
     return territorial_ready()
 
 
-def main_view(*, territorial=False):
+def main_view(*, territorial=False, archive_s71=False):
     routes = (*ROUTES, TERRITORIAL) if territorial else ROUTES
+    if archive_s71 and os.environ.get("MADRID_REHAB_PUBLIC") != "1":
+        routes = (*routes, ARCHIVE_S71)
     legacy = st.session_state.get("city_navigation")
     if (
         legacy in TECHNICAL
