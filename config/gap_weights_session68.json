@@ -1,0 +1,10 @@
+{
+  "volume_cap": 1000,
+  "weights": {
+    "utility": 30,
+    "volume": 25,
+    "evidence": 20,
+    "ease": 15,
+    "automation": 10
+  }
+}
