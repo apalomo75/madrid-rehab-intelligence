@@ -22,7 +22,12 @@ export type Stats = {
   links: number;
 };
 export type Source = { name: string; license: string; url: string };
-export type Info = { revision: string; version: string; date: string; sources: Source[] };
+export type Info = {
+  revision: string;
+  version: string;
+  date: string;
+  sources: Source[];
+};
 export const colors: Record<string, string> = {
   A: "#137557",
   B: "#49a573",
@@ -48,8 +53,59 @@ export const title = (v: string) =>
     .replace(/(^|\s)(\p{L})/gu, (s) => s.toUpperCase())
     .replace(/ (De|Del|La|Los|Las) /g, (s) => s.toLowerCase());
 export const root = process.env.NEXT_PUBLIC_API_URL!;
-export async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const res = await fetch(root + path, { signal, cache: "no-store" });
-  if (!res.ok) throw Error("Datos no disponibles");
-  return res.json();
+
+function pause(ms: number, signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    signal.throwIfAborted();
+    const stop = () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", stop);
+      resolve();
+    }, ms);
+    signal.addEventListener("abort", stop, { once: true });
+  });
+}
+
+// Retry only idempotent reads. A navigation cancellation always wins.
+export async function read<T>(
+  path: string,
+  signal: AbortSignal,
+  decode: (response: Response) => Promise<T>,
+  tile = false,
+): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    signal.throwIfAborted();
+    let delay = 1000 * (attempt + 1) + Math.random() * 400;
+    const timeout = AbortSignal.timeout(path === "/health" ? 75000 : 15000);
+    try {
+      const response = await fetch(root + path, {
+        signal: AbortSignal.any([signal, timeout]),
+        cache: tile ? "default" : "no-store",
+      });
+      if (response.ok) return await decode(response);
+      const seconds = Number(response.headers.get("Retry-After"));
+      if (
+        ![408, 429, 500, 502, 503, 504].includes(response.status) ||
+        seconds > 10 ||
+        attempt >= 2
+      )
+        throw Error("HTTP " + response.status);
+      if (seconds > 0) delay = Math.max(delay, seconds * 1000);
+    } catch (error) {
+      signal.throwIfAborted();
+      if (attempt >= 2 || (!timeout.aborted && !(error instanceof TypeError)))
+        throw error;
+    }
+    await pause(delay, signal);
+  }
+}
+
+export function get<T>(
+  path: string,
+  signal = new AbortController().signal,
+): Promise<T> {
+  return read(path, signal, (response) => response.json());
 }

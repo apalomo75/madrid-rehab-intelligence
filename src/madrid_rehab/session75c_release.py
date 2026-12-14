@@ -30,6 +30,9 @@ WEB = {
     "app/style.css",
     "app/data.ts",
     "app/Map.tsx",
+    "app/Access.tsx",
+    "app/Energy.tsx",
+    "app/ParcelTiles.ts",
 }
 
 

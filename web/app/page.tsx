@@ -1,7 +1,11 @@
 "use client";
+import { Energy } from "./Energy";
+import { About, Welcome, PrivateMenu } from "./Access";
 import dynamic from "next/dynamic";
 import { useState, useEffect, useCallback } from "react";
 import {
+  Info as InfoIcon,
+  Lock,
   Map as MapIcon,
   ChartNoAxesColumn,
   BookOpen,
@@ -61,6 +65,12 @@ function Grade({ p }: { p: Parcel }) {
   );
 }
 export default function Home() {
+  const [entered, enter] = useState(
+    process.env.NEXT_PUBLIC_EMAIL_ENTRY !== "1",
+  );
+  return entered ? <Explorer /> : <Welcome enter={() => enter(true)} />;
+}
+function Explorer() {
   const [cities, setCities] = useState<City[]>([]),
     [code, city] = useState("28079"),
     [stats, setStats] = useState<Stats>(),
@@ -80,7 +90,8 @@ export default function Home() {
   const [pending, waiting] = useState(false);
   const [panel, show] = useState(""),
     [reset, center] = useState(0),
-    [error, fail] = useState(false),
+    [errors, update] = useState<Record<string, boolean>>({}),
+    [attempt, retry] = useState(0),
     [busy, loading] = useState(true),
     [count, expand] = useState(12);
   const moveMap = useCallback((box: string) => {
@@ -101,36 +112,53 @@ export default function Home() {
     select(p);
     setSources([]);
   }, []);
-  useEffect(() => {
-    Promise.all([get<City[]>("/municipalities"), get<Info>("/health")])
-      .then(([a, b]) => {
-        setCities(a);
-        meta(b);
-      })
-      .catch(() => fail(true));
-  }, []);
+  const error = useCallback(
+    (key: string, value: boolean) =>
+      update((old) => ({ ...old, [key]: value })),
+    [],
+  );
   useEffect(() => {
     const c = new AbortController();
+    error("el catálogo", false);
+    get<Info>("/health", c.signal)
+      .then(async (info) => {
+        const cities = await get<City[]>("/municipalities", c.signal);
+        if (!c.signal.aborted) {
+          setCities(cities);
+          meta(info);
+        }
+      })
+      .catch(() => {
+        if (!c.signal.aborted) error("el catálogo", true);
+      });
+    return () => c.abort();
+  }, [attempt, error]);
+  useEffect(() => {
+    if (!info) return;
+    const c = new AbortController();
+    error("la cobertura", false);
     setStats(undefined);
     get<Stats>("/stats?code=" + code, c.signal)
       .then(setStats)
       .catch(() => {
-        if (!c.signal.aborted) fail(true);
+        if (!c.signal.aborted) error("la cobertura", true);
       });
     return () => c.abort();
-  }, [code]);
+  }, [code, info, error]);
   useEffect(() => {
+    error("las fuentes", false);
     if (!selected) return;
     const c = new AbortController();
     get<Source[]>("/parcels/" + selected.id + "/evidence", c.signal)
       .then(setSources)
       .catch(() => {
-        if (!c.signal.aborted) fail(true);
+        if (!c.signal.aborted) error("las fuentes", true);
       });
     return () => c.abort();
-  }, [selected]);
+  }, [selected, info, error]);
   useEffect(() => {
-    if (!box) return;
+    error("la lista de parcelas", false);
+    if (!box || !info) return;
     const c = new AbortController();
     loading(true);
     if (!start) draw([]);
@@ -150,15 +178,16 @@ export default function Home() {
         cap(r.total);
       })
       .catch(() => {
-        if (!c.signal.aborted) fail(true);
+        if (!c.signal.aborted) error("la lista de parcelas", true);
       })
       .finally(() => {
         if (!c.signal.aborted) loading(false);
       });
     return () => c.abort();
-  }, [box, code, grade, start]);
+  }, [box, code, grade, start, info, error]);
   useEffect(() => {
-    if (!searching) {
+    error("la búsqueda", false);
+    if (!searching || !info) {
       waiting(false);
       return;
     }
@@ -181,7 +210,10 @@ export default function Home() {
             waiting(false);
           })
           .catch(() => {
-            if (!c.signal.aborted) fail(true);
+            if (!c.signal.aborted) {
+              waiting(false);
+              error("la búsqueda", true);
+            }
           }),
       240,
     );
@@ -189,7 +221,7 @@ export default function Home() {
       clearTimeout(timer);
       c.abort();
     };
-  }, [query, code, offset, searching]);
+  }, [query, code, offset, searching, info, error]);
   function change(v: string) {
     search(v);
     select(undefined);
@@ -233,6 +265,8 @@ export default function Home() {
             ["Mapa", MapIcon],
             ["Cobertura", ChartNoAxesColumn],
             ["Fuentes", BookOpen],
+            ["Proyecto", InfoIcon],
+            ["Privada", Lock],
           ].map(([label, I]) => (
             <button
               key={String(label)}
@@ -296,10 +330,29 @@ export default function Home() {
               </small>
             )}
           </section>
-          {error && (
+          {!info && !errors["el catálogo"] && (
+            <p role="status">
+              Conectando con el catálogo… El primer acceso puede tardar un
+              minuto.
+            </p>
+          )}
+          {Object.values(errors).some(Boolean) && (
             <div role="alert">
-              <TriangleAlert size={18} /> No se ha podido cargar el catálogo.{" "}
-              <button onClick={() => location.reload()}>Reintentar</button>
+              <TriangleAlert size={18} /> No se ha podido cargar{" "}
+              {Object.keys(errors)
+                .filter((k) => errors[k])
+                .join(", ")}
+              .{" "}
+              <button
+                onClick={() => {
+                  setStart(0);
+                  more(0);
+                  meta(undefined);
+                  retry((v) => v + 1);
+                }}
+              >
+                Reintentar
+              </button>
             </div>
           )}
           {selected ? (
@@ -363,13 +416,16 @@ export default function Home() {
                   {searching && next !== null ? "+" : ""}
                 </span>
               </h3>
-              {!rows.length && !busy && !pending && (
-                <p>
-                  {searching
-                    ? "Sin coincidencias. Comprueba el municipio o la referencia."
-                    : "Sin parcelas visibles. Desplaza el mapa o cambia el filtro."}
-                </p>
-              )}
+              {!rows.length &&
+                !busy &&
+                !pending &&
+                !Object.values(errors).some(Boolean) && (
+                  <p>
+                    {searching
+                      ? "Sin coincidencias. Comprueba el municipio o la referencia."
+                      : "Sin parcelas visibles. Desplaza el mapa o cambia el filtro."}
+                  </p>
+                )}
               <div
                 className="scroll"
                 key={query + code + grade + (!searching ? box : "")}
@@ -520,14 +576,27 @@ export default function Home() {
             aria-label={panel}
             onClick={(e) => e.stopPropagation()}
           >
-            <button className="close" onClick={() => show("")}>
+            <button
+              autoFocus
+              aria-label="Cerrar"
+              className="close"
+              onClick={() => show("")}
+            >
               <X />
             </button>
             <div className="eyebrow">MADRID REHAB INTELLIGENCE</div>
-            {panel === "Cobertura" && stats ? (
+            {panel === "Proyecto" ? (
+              <About />
+            ) : panel === "Privada" ? (
+              <PrivateMenu />
+            ) : panel === "Cobertura" && !stats ? (
+              <p>Cobertura aún no disponible</p>
+            ) : panel === "Cobertura" && stats ? (
               <>
                 <h2>Cobertura · {name}</h2>
-                <p>Parcelas incluidas en el catálogo municipal seleccionado.</p>
+                <small>
+                  Parcelas incluidas en el catálogo municipal seleccionado.
+                </small>
                 {[
                   [stats.parcels, "Parcelas documentadas"],
                   [stats.energy, "Con certificado vinculado"],
@@ -542,6 +611,14 @@ export default function Home() {
                     />
                   </div>
                 ))}
+                <Energy
+                  cities={cities}
+                  visit={(code) => {
+                    city(code);
+                    home();
+                    show("");
+                  }}
+                />
                 <p>
                   La cobertura es parcial. La ausencia de evidencia no demuestra
                   que un certificado no exista.
@@ -563,7 +640,11 @@ export default function Home() {
               </>
             )}
             <small>
-              Catálogo {info?.version} · Preparado el {info?.date}
+              {info && (
+                <>
+                  Catálogo {info.version} · Preparado el {info.date}
+                </>
+              )}
             </small>
           </section>
         </div>

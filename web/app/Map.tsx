@@ -1,6 +1,7 @@
+import { ParcelTiles } from "./ParcelTiles";
 import L from "leaflet";
 import { useEffect, useRef, useState } from "react";
-import { Parcel, centers, get, root } from "./data";
+import { Parcel, centers, get } from "./data";
 import { Maximize2 } from "lucide-react";
 type Props = {
   revision?: string;
@@ -26,6 +27,8 @@ export default function MapView({
 }: Props) {
   const node = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
+  const [retry, refresh] = useState(0);
+  const [partial, incomplete] = useState(false);
   const [issue, warn] = useState("");
   const [offline, unavailable] = useState(false);
   const [overlap, choose] = useState<Parcel[]>([]);
@@ -77,8 +80,14 @@ export default function MapView({
     const m = map.current!;
     if (!revision) return;
     const filter = grade ? "&grade=" + grade : "";
-    const overlay = L.tileLayer(
-      root + "/map/tiles/{z}/{x}/{y}.png?code=" + code + filter + "&v=" + encodeURIComponent(revision),
+    const failed = new Set<HTMLElement>();
+    incomplete(false);
+    const overlay = new ParcelTiles(
+      "/map/tiles/{z}/{x}/{y}.png?code=" +
+        code +
+        filter +
+        "&v=" +
+        encodeURIComponent(revision),
       {
         minZoom: 9,
         maxZoom: 20,
@@ -93,12 +102,14 @@ export default function MapView({
     choose([]);
     overlay
       .on("tileunload", (e: L.TileEvent) => {
-        const image = e.tile as HTMLImageElement;
-        if (!image.complete) image.src = L.Util.emptyImageUrl;
+        if (failed.delete(e.tile)) incomplete(failed.size > 0);
       })
       .on("loading", () => fetching(true))
       .on("load", () => fetching(false))
-      .on("tileerror", () => warn("Carga parcial · vuelve a centrar el mapa"))
+      .on("tileerror", (e: L.TileEvent) => {
+        failed.add(e.tile);
+        incomplete(true);
+      })
       .addTo(m);
     let request: AbortController | undefined;
     const cancel = () => {
@@ -107,6 +118,7 @@ export default function MapView({
     };
     const hit = (e: L.LeafletMouseEvent) => {
       cancel();
+      warn("");
       if (m.getZoom() <= 14) {
         m.setView(e.latlng, 16);
         return;
@@ -139,7 +151,7 @@ export default function MapView({
       overlay.remove();
       overlay.off();
     };
-  }, [code, grade, onSelect, reset, revision]);
+  }, [code, grade, onSelect, reset, revision, retry]);
   useEffect(() => {
     if (!selected || selected.code !== code) return;
     const m = map.current!;
@@ -211,9 +223,17 @@ export default function MapView({
       >
         <Maximize2 size={18} />
       </button>
-      {(issue || offline) && (
+      {(issue || offline || partial) && (
         <div className="map-warning" role="status">
-          {issue || "Fondo de calles incompleto"}
+          {issue} {offline && "Fondo de calles incompleto"}{" "}
+          {partial && (
+            <>
+              Faltan parcelas en el mapa.{" "}
+              <button onClick={() => refresh((v) => v + 1)}>
+                Reintentar capa
+              </button>
+            </>
+          )}
         </div>
       )}
       {overlap.length > 1 && (

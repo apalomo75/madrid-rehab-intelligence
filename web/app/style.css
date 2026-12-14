@@ -509,7 +509,7 @@ article {
     background: white;
   }
   .inputs .eyebrow,
-  h1,
+  .inputs h1,
   .field > svg:last-child {
     display: none;
   }
@@ -678,5 +678,198 @@ article {
   }
   .legend {
     bottom: 24px;
+  }
+}
+
+.welcome {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  background: linear-gradient(130deg, #dceee9, #f4f7f5);
+  color: #143f43;
+}
+.welcome input,
+.welcome form button {
+  display: block;
+  width: 100%;
+  border: 1px solid #809d98;
+  border-radius: 9px;
+  padding: 12px;
+  margin: 8px 0 16px;
+}
+.welcome form button {
+  color: white;
+  background: #10665c;
+  justify-content: center;
+}
+.modal details {
+  padding: 14px 0;
+  border-top: 1px solid #dae7e4;
+}
+.modal summary,
+.modal details a {
+  cursor: pointer;
+  font-weight: 600;
+  color: #12675e;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 435px) {
+  header .brand svg {
+    display: none;
+  }
+  header nav {
+    gap: 2px;
+  }
+  header .brand {
+    font-size: 12px;
+  }
+}
+.welcome {
+  background:
+    radial-gradient(ellipse at 90% 95%, #217669, transparent 56%),
+    linear-gradient(120deg, #0b2531, #154553);
+}
+.welcome .modal {
+  padding: clamp(24px, 5vw, 46px);
+  width: min(92vw, 550px);
+  box-shadow: 0 24px 80px #07232c66;
+}
+.wordmark,
+.welcome .eyebrow,
+.profiles {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wordmark {
+  font-size: 17px;
+  font-weight: 700;
+  color: #143942;
+  margin-bottom: 32px;
+}
+.wordmark svg {
+  color: var(--teal);
+}
+.welcome h1 {
+  font-size: clamp(27px, 4vw, 39px);
+  letter-spacing: -1.3px;
+  margin: 14px 0;
+}
+.modal p {
+  line-height: 1.55;
+  color: #425f66;
+}
+.welcome p {
+  font-size: 16px;
+}
+.explore {
+  width: 100%;
+  padding: 16px 18px;
+  font-size: 16px;
+  justify-content: space-between;
+  color: white;
+  background: #087565;
+  border-radius: 10px;
+  margin: 25px 0 8px;
+  font-weight: 600;
+}
+.explore:hover,
+.welcome form button:hover {
+  background: #0b554d;
+  color: white;
+}
+.welcome details {
+  margin-top: 20px;
+}
+.profiles {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  flex-wrap: wrap;
+}
+.profiles a,
+.profiles button {
+  color: #11685f;
+  font-weight: 600;
+}
+.indicator {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  padding: 10px 6px;
+  border-radius: 8px;
+  margin: 8px 0;
+}
+.compare {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  width: 100%;
+  text-align: left;
+  padding: 9px 0;
+  gap: 4px;
+  font-weight: 600;
+}
+.compare small,
+.track {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.track,
+.track span {
+  display: block;
+  height: 7px;
+  border-radius: 4px;
+  background: #e2eeed;
+}
+.track span {
+  background: #087565;
+}
+@media (max-width: 1020px) {
+  header .tag {
+    display: none;
+  }
+  header nav {
+    gap: 12px;
+  }
+}
+@media (max-width: 740px) {
+  header .brand {
+    display: none;
+  }
+  header nav {
+    width: 100%;
+    justify-content: space-around;
+    gap: 2px;
+  }
+}
+@media (max-width: 420px) {
+  .profiles button {
+    font-size: 12px;
+  }
+  .welcome input {
+    font-size: 16px;
+  }
+  .metric {
+    font-size: 12px;
+  }
+}
+.veil .modal .close {
+  position: sticky;
+  top: 0;
+  float: right;
+  padding: 5px;
+  background: white;
+  border-radius: 50%;
+  z-index: 1;
+}
+@media (min-width: 860px) {
+  .modal[aria-label="Cobertura"] {
+    width: min(90vw, 720px);
+  }
+  .modal[aria-label="Cobertura"] .metric {
+    margin: 14px 0;
+  }
+  .compare {
+    padding: 6px 0;
   }
 }
