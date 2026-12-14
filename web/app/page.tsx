@@ -1,0 +1,573 @@
+"use client";
+import dynamic from "next/dynamic";
+import { useState, useEffect, useCallback } from "react";
+import {
+  Map as MapIcon,
+  ChartNoAxesColumn,
+  BookOpen,
+  Search,
+  ChevronRight,
+  MapPin,
+  Layers,
+  LocateFixed,
+  ArrowLeft,
+  ArrowUpRight,
+  X,
+  Building2,
+  ChevronDown,
+  TriangleAlert,
+} from "lucide-react";
+import {
+  get,
+  Parcel,
+  City,
+  Stats,
+  Source,
+  Info,
+  Page,
+  colors,
+  fmt,
+  title,
+} from "./data";
+const Atlas = dynamic(() => import("./Map"), { ssr: false });
+function Sources({ rows }: { rows: Source[] }) {
+  return rows.map((s) => (
+    <a
+      className="source"
+      key={s.url}
+      href={s.url}
+      target="_blank"
+      rel="noreferrer"
+    >
+      <span>
+        {s.name}
+        <small>{s.license}</small>
+      </span>
+      <ArrowUpRight size={17} />
+    </a>
+  ));
+}
+function Grade({ p }: { p: Parcel }) {
+  return (
+    <span
+      className="badge"
+      style={{
+        background: p.grade ? colors[p.grade] : p.total ? "#b9e2dc" : "#e6edec",
+        color: p.grade ? "white" : "#31575a",
+      }}
+    >
+      {p.grade || <Building2 size={17} />}
+    </span>
+  );
+}
+export default function Home() {
+  const [cities, setCities] = useState<City[]>([]),
+    [code, city] = useState("28079"),
+    [stats, setStats] = useState<Stats>(),
+    [info, meta] = useState<Info>();
+  const [box, move] = useState(""),
+    [query, search] = useState(""),
+    [grade, filter] = useState(""),
+    [selected, select] = useState<Parcel>(),
+    [sources, setSources] = useState<Source[]>([]);
+  const [mapRows, draw] = useState<Parcel[]>([]),
+    [hits, list] = useState<Parcel[]>([]),
+    [offset, more] = useState(0),
+    [next, page] = useState<number | null>(null),
+    [total, cap] = useState(0),
+    [zoom, setZoom] = useState(18),
+    [start, setStart] = useState(0);
+  const [pending, waiting] = useState(false);
+  const [panel, show] = useState(""),
+    [reset, center] = useState(0),
+    [error, fail] = useState(false),
+    [busy, loading] = useState(true),
+    [count, expand] = useState(12);
+  const moveMap = useCallback((box: string) => {
+    move(box);
+    setStart(0);
+    expand(12);
+  }, []);
+  useEffect(() => {
+    const close = (e: KeyboardEvent) => {
+      if (e.key === "Escape") show("");
+    };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, []);
+  const name = cities.find((c) => c.code === code)?.name || "";
+  const searching = query.trim().length >= 2;
+  const pick = useCallback((p: Parcel) => {
+    select(p);
+    setSources([]);
+  }, []);
+  useEffect(() => {
+    Promise.all([get<City[]>("/municipalities"), get<Info>("/health")])
+      .then(([a, b]) => {
+        setCities(a);
+        meta(b);
+      })
+      .catch(() => fail(true));
+  }, []);
+  useEffect(() => {
+    const c = new AbortController();
+    setStats(undefined);
+    get<Stats>("/stats?code=" + code, c.signal)
+      .then(setStats)
+      .catch(() => {
+        if (!c.signal.aborted) fail(true);
+      });
+    return () => c.abort();
+  }, [code]);
+  useEffect(() => {
+    if (!selected) return;
+    const c = new AbortController();
+    get<Source[]>("/parcels/" + selected.id + "/evidence", c.signal)
+      .then(setSources)
+      .catch(() => {
+        if (!c.signal.aborted) fail(true);
+      });
+    return () => c.abort();
+  }, [selected]);
+  useEffect(() => {
+    if (!box) return;
+    const c = new AbortController();
+    loading(true);
+    if (!start) draw([]);
+    get<Page & { total: number }>(
+      "/map/view?code=" +
+        code +
+        "&bbox=" +
+        box +
+        "&offset=" +
+        start +
+        (grade ? "&grade=" + grade : ""),
+      c.signal,
+    )
+      .then((r) => {
+        if (c.signal.aborted) return;
+        draw((old) => (start ? [...old, ...r.items] : r.items));
+        cap(r.total);
+      })
+      .catch(() => {
+        if (!c.signal.aborted) fail(true);
+      })
+      .finally(() => {
+        if (!c.signal.aborted) loading(false);
+      });
+    return () => c.abort();
+  }, [box, code, grade, start]);
+  useEffect(() => {
+    if (!searching) {
+      waiting(false);
+      return;
+    }
+    waiting(true);
+    const c = new AbortController();
+    const timer = setTimeout(
+      () =>
+        get<Page>(
+          "/search?code=" +
+            code +
+            "&q=" +
+            encodeURIComponent(query.trim()) +
+            "&offset=" +
+            offset,
+          c.signal,
+        )
+          .then((r) => {
+            list((old) => (offset ? [...old, ...r.items] : r.items));
+            page(r.next);
+            waiting(false);
+          })
+          .catch(() => {
+            if (!c.signal.aborted) fail(true);
+          }),
+      240,
+    );
+    return () => {
+      clearTimeout(timer);
+      c.abort();
+    };
+  }, [query, code, offset, searching]);
+  function change(v: string) {
+    search(v);
+    select(undefined);
+    more(0);
+    page(null);
+    list([]);
+    if (v) {
+      filter("");
+      setStart(0);
+      expand(12);
+    }
+  }
+  function home() {
+    moveMap("");
+    draw([]);
+    change("");
+    filter("");
+    center((v) => v + 1);
+  }
+  const rows = searching ? hits : mapRows.slice(0, count);
+  return (
+    <>
+      <header>
+        <div className="brand">
+          <svg
+            width="37"
+            height="39"
+            viewBox="0 0 38 40"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="4"
+          >
+            <path d="M3 35V14L14 8v27M14 8l10 6v21M24 15l10-6v26M3 25l11-6 10 6 10-6" />
+          </svg>
+          <div>
+            Madrid Rehab<small>INTELLIGENCE</small>
+          </div>
+        </div>
+        <nav>
+          {[
+            ["Mapa", MapIcon],
+            ["Cobertura", ChartNoAxesColumn],
+            ["Fuentes", BookOpen],
+          ].map(([label, I]) => (
+            <button
+              key={String(label)}
+              className={(panel || "Mapa") === label ? "active" : ""}
+              onClick={() => show(label === "Mapa" ? "" : String(label))}
+            >
+              <I size={17} />
+              {String(label)}
+            </button>
+          ))}
+        </nav>
+        <div className="tag">
+          <i /> Catálogo público
+        </div>
+      </header>
+      <main>
+        <aside>
+          <section className="inputs">
+            <div className="eyebrow">EXPLORADOR TERRITORIAL</div>
+            <h1>Buscar parcelas</h1>
+            <label className="field">
+              <MapPin />
+              <select
+                aria-label="Municipio"
+                value={code}
+                onChange={(e) => {
+                  city(e.target.value);
+                  home();
+                }}
+              >
+                {cities.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown />
+            </label>
+            <label className="field">
+              <Search />
+              <input
+                aria-label="Buscar"
+                placeholder={
+                  code === "28079"
+                    ? "Dirección o referencia catastral"
+                    : "Referencia catastral de parcela"
+                }
+                value={query}
+                maxLength={100}
+                onChange={(e) => change(e.target.value)}
+              />
+              {query && (
+                <button aria-label="Limpiar" onClick={() => change("")}>
+                  <X size={16} />
+                </button>
+              )}
+            </label>
+            {code !== "28079" && (
+              <small>
+                La búsqueda por dirección solo cubre Madrid capital.
+              </small>
+            )}
+          </section>
+          {error && (
+            <div role="alert">
+              <TriangleAlert size={18} /> No se ha podido cargar el catálogo.{" "}
+              <button onClick={() => location.reload()}>Reintentar</button>
+            </div>
+          )}
+          {selected ? (
+            <section className="detail" key={selected.id}>
+              <button className="back" onClick={() => select(undefined)}>
+                <ArrowLeft size={17} /> Volver a resultados
+              </button>
+              <div className="eyebrow">FICHA DOCUMENTAL</div>
+              <h2>
+                {selected.match || selected.address
+                  ? title(selected.match || selected.address || "")
+                  : "Parcela en " + name}
+              </h2>
+              <small>
+                {selected.id} · {name}
+              </small>
+              <small>
+                El marcador indica un punto interior de la parcela.
+                {!selected.address && " Sin dirección postal confirmada."}
+              </small>
+              <h3>Certificación energética</h3>
+              <div className="rating">
+                <Grade p={selected} />
+                <div>
+                  {selected.grade
+                    ? "Consumo · edificio completo"
+                    : "Sin letra de edificio disponible"}
+                  <small>
+                    {selected.observed
+                      ? "Fecha registrada · " + selected.observed
+                      : "Sin calificación única mostrable"}
+                  </small>
+                </div>
+              </div>
+              <dl className="counts">
+                <div>
+                  <dt>Certificados vinculados</dt>
+                  <dd>{selected.total}</dd>
+                </div>
+                <div>
+                  <dt>De edificio completo</dt>
+                  <dd>{selected.whole}</dd>
+                </div>
+              </dl>
+              <p className="caution">
+                Solo se muestra la letra del último certificado de edificio
+                completo con fecha única. Una vivienda individual no califica
+                toda la parcela.
+              </p>
+              <details open>
+                <summary>Evidencias y fuentes</summary>
+                <Sources rows={sources} />
+              </details>
+            </section>
+          ) : (
+            <section className="results">
+              <h3>
+                {searching ? "Resultados de búsqueda" : "En esta zona"}
+                <span>
+                  {searching ? hits.length : fmt(total)}
+                  {searching && next !== null ? "+" : ""}
+                </span>
+              </h3>
+              {!rows.length && !busy && !pending && (
+                <p>
+                  {searching
+                    ? "Sin coincidencias. Comprueba el municipio o la referencia."
+                    : "Sin parcelas visibles. Desplaza el mapa o cambia el filtro."}
+                </p>
+              )}
+              <div
+                className="scroll"
+                key={query + code + grade + (!searching ? box : "")}
+              >
+                {rows.map((p) => (
+                  <button
+                    className="row"
+                    key={p.id + p.match}
+                    onClick={() => pick(p)}
+                  >
+                    <Grade p={p} />
+                    <span>
+                      {p.match || p.address
+                        ? title(p.match || p.address || "")
+                        : p.id}
+                      <small>
+                        {p.address ? p.id : name} · {p.total} cert.
+                      </small>
+                    </span>
+                    <ChevronRight size={17} />
+                  </button>
+                ))}
+                {pending && <p>Buscando…</p>}
+                {!pending &&
+                  (searching ? next !== null : count < total && !busy) && (
+                    <button
+                      className="more"
+                      onClick={() =>
+                        searching
+                          ? more(next!)
+                          : (count + 16 > mapRows.length &&
+                              mapRows.length < total &&
+                              setStart(mapRows.length),
+                            expand(count + 16))
+                      }
+                    >
+                      Ver más resultados
+                    </button>
+                  )}
+              </div>
+            </section>
+          )}
+          <button className="summary" onClick={() => show("Cobertura")}>
+            <ChartNoAxesColumn />
+            <span>
+              {stats ? fmt(stats.parcels) : "…"} parcelas en {name}
+              <small>Ver cobertura del municipio</small>
+            </span>
+            <ChevronRight size={18} />
+          </button>
+        </aside>
+        <article>
+          <Atlas
+            revision={info?.revision}
+            code={code}
+            extent={stats?.bounds}
+            grade={grade}
+            onZoom={setZoom}
+            onSelect={pick}
+            selected={selected}
+            onMove={moveMap}
+            reset={reset}
+          />
+          <div className="tools">
+            <Layers size={17} />
+            <select
+              aria-label="Filtrar por letra"
+              value={grade}
+              onChange={(e) => {
+                change("");
+                filter(e.target.value);
+                setStart(0);
+                expand(12);
+              }}
+            >
+              <option value="">Todas las parcelas</option>
+              {Object.keys(colors).map((g) => (
+                <option key={g} value={g}>
+                  Consumo · letra {g}
+                </option>
+              ))}
+            </select>
+          </div>
+          <button
+            className="center"
+            title="Centrar mapa"
+            aria-label="Centrar mapa"
+            onClick={home}
+          >
+            <LocateFixed size={19} />
+          </button>
+          {busy && <div className="notice">Cargando zona…</div>}
+          {zoom <= 14 ? (
+            <div className="legend density">
+              <b>Parcelas por celda{grade ? " · " + grade : ""}</b>
+              {["1–3", "4–15", "16–60", "61 o más"].map((l, i) => (
+                <small key={l}>
+                  <i
+                    style={{
+                      background: ["#9ccdc4", "#419e93", "#126861", "#083d48"][
+                        i
+                      ],
+                    }}
+                  />
+                  {l}
+                </small>
+              ))}
+              <small>Acerca para ver parcelas</small>
+            </div>
+          ) : (
+            <div className="legend">
+              <b>Consumo · edificio completo</b>
+              <div>
+                {Object.entries(colors).map(([g, c]) => (
+                  <span style={{ background: c }} key={g}>
+                    {g}
+                  </span>
+                ))}
+              </div>
+              <small>
+                <i />
+                Con certificado, sin letra visible
+              </small>
+              <small>
+                <i />
+                Sin certificado vinculado
+              </small>
+            </div>
+          )}
+          <div className="credit">
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noreferrer"
+            >
+              © OpenStreetMap contributors
+            </a>{" "}
+            · © Catastro · Ayto. Madrid · Comunidad de Madrid
+          </div>
+        </article>
+      </main>
+      {panel && (
+        <div className="veil" onClick={() => show("")}>
+          <section
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={panel}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button className="close" onClick={() => show("")}>
+              <X />
+            </button>
+            <div className="eyebrow">MADRID REHAB INTELLIGENCE</div>
+            {panel === "Cobertura" && stats ? (
+              <>
+                <h2>Cobertura · {name}</h2>
+                <p>Parcelas incluidas en el catálogo municipal seleccionado.</p>
+                {[
+                  [stats.parcels, "Parcelas documentadas"],
+                  [stats.energy, "Con certificado vinculado"],
+                  [stats.whole, "Con certificado de edificio completo"],
+                  [stats.rated, "Con letra de consumo visible"],
+                ].map(([n, label]) => (
+                  <div className="metric" key={label}>
+                    {label}
+                    <b>{fmt(Number(n))}</b>
+                    <div
+                      style={{ width: (100 * Number(n)) / stats.parcels + "%" }}
+                    />
+                  </div>
+                ))}
+                <p>
+                  La cobertura es parcial. La ausencia de evidencia no demuestra
+                  que un certificado no exista.
+                </p>
+              </>
+            ) : (
+              <>
+                <h2>Fuentes y metodología</h2>
+                <p>
+                  Integración documental independiente. Geometrías simplificadas
+                  para visualización. Las parcelas no equivalen a edificios ni
+                  acreditan su estado.
+                </p>
+                <Sources rows={info?.sources || []} />
+                <p>
+                  Solo se muestran letras de consumo de edificio completo. Las
+                  fechas son las registradas en origen, sin inferir vigencia.
+                </p>
+              </>
+            )}
+            <small>
+              Catálogo {info?.version} · Preparado el {info?.date}
+            </small>
+          </section>
+        </div>
+      )}
+    </>
+  );
+}

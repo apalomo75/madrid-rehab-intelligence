@@ -1,0 +1,50 @@
+family,scope,related,feature,gate
+audit_indicator,I,source_control,Comparar métricas reportadas con verificaciones propias,Separar indicador de entidad
+building_comparison,R,building_evidence,Contrastar tipologías por inmueble,Confirmar identidad física y fecha
+building_comparison_geometry,R,building_comparison,Comparar contornos de edificios,Verificar CRS y correspondencia BU
+building_evidence,R,event_index,Ver antecedentes por edificio,Confirmar enlace al edificio y expurgar documentos
+case_location,R,event_index,Localizar expedientes por zona,Revisar precisión y ambigüedad territorial
+contract_evidence,P,event_index,Seguir contratos por expediente,Excluir personas e importes duplicados
+documentary_sweep,R,source_register,Explorar hallazgos por fuente,Separar indicios de hechos
+energy_aggregate,A,energy_series,Comparar distribución energética territorial,Homologar unidad periodo y denominador
+energy_certificate,P,energy_location,Consultar certificaciones por alcance,Proteger unidades y distinguir edificio completo
+energy_geometry,R,energy_location,Revisar cartografía energética,Validar geometría y enlace
+energy_location,R,portal_reference,Comprobar ubicación de certificado,Resolver dirección y unidad sin inferir edificio
+energy_series,A,energy_aggregate,Seguir evolución por periodo,Evitar sumar cortes acumulativos
+event_index,R,portal_index,Navegar cronología de expediente,Deduplicar versiones y precisar fecha
+grant_document,P,grant_stage,Ver documentos por fase de ayuda,Eliminar beneficiarios y comprobar derechos documentales
+grant_portal_evidence,R,portal_reference,Explorar portales relacionados con ayudas,Validar relación muchos a muchos
+grant_publication,A,grant_stage,Localizar anuncios oficiales por programa,Extraer solo metadatos de convocatoria
+grant_stage,P,grant_publication,Seguir fases económicas por expediente,No inferir pagos ni duplicar importes
+housing_aggregate,A,housing_stock,Comparar parque entre territorios,Homologar años y denominadores
+housing_geometry,R,housing_stock,Localizar ámbitos del parque,Validar escala y vigencia de límites
+housing_stock,A,municipality_reference,Distribuir parque por antigüedad y uso,Agregar por escala compatible sin microdatos
+inspection_obligation,R,portal_index,Consultar año de obligación,Separar obligación de resultado
+inspection_registry,R,inspection_obligation,Contrastar registros de inspección,Comprobar identidad y estado documental
+institutional_contact,P,municipality_reference,Derivar consultas a organismos,Separar canal institucional de persona
+municipality_reference,A,territorial_link,Filtrar observatorios por municipio,Validar código nombre y versión
+package_index,I,source_register,Localizar recursos por entrega,Ocultar rutas internas
+planning_protection,R,building_comparison,Comprobar indicios de protección,Validar instrumento vigencia y ámbito
+portal_geometry,R,portal_index,Mostrar acceso verificado,Confirmar posición y distinguir parcela
+portal_index,R,portal_reference,Buscar accesos por municipio,Resolver versiones de portal
+portal_reference,R,territorial_link,Mostrar referencias documentales del acceso,Validar NDP y puente RC14
+professional_channel,P,professional_evidence,Consultar canales autorizados,Validar finalidad consentimiento o base aplicable y vigencia
+professional_evidence,P,professional_link,Acreditar actividad profesional,Revisar papel y fuente sin recomendar
+professional_identity_review,P,professional_evidence,Resolver homónimos,Requerir identificadores fuertes
+professional_link,P,professional_evidence,Mostrar papel profesional en actuaciones,Validar vínculo y proteger terceros
+professional_location,P,professional_channel,Consultar sedes profesionales,Descartar domicilios personales
+professional_location_review,P,professional_location,Contrastar sedes divergentes,Resolver conflicto de identidad y fecha
+programme_eligibility,A,programme_schedule,Comparar requisitos por convocatoria,Confirmar bases y modificaciones
+programme_geometry,R,programme_location,Mostrar ámbito de convocatoria,Verificar límites oficiales
+programme_location,R,municipality_reference,Filtrar ayudas por territorio,Confirmar inclusión territorial
+programme_schedule,A,grant_publication,Consultar plazos y convocatorias,Separar publicación apertura cierre y ampliaciones
+regulatory_context,A,programme_eligibility,Consultar normativa aplicable,Comprobar vigencia y jurisdicción
+review_queue,I,source_control,Priorizar revisión humana,No promover candidatos
+roof_indicator,R,building_comparison,Comparar indicadores de cubierta,Validar unidad y método sin diagnosticar
+source_control,I,source_register,Detectar fuentes incompletas,Excluir detalles operativos
+source_register,I,package_index,Rastrear procedencia por recurso,Separar atribución pública de rutas internas
+source_register_note,I,source_register,Consultar incidencias de procedencia,Revisar texto libre
+territorial_link,R,portal_reference,Auditar vínculos territoriales,Validar método y cardinalidad
+territorial_review,R,territorial_link,Resolver ubicaciones dudosas,Revisión humana antes de promoción
+urban_act,R,event_index,Consultar actos por fecha y portal,Separar licencia mención y ejecución
+workflow_example,I,audit_indicator,Verificar ejemplos de proceso,Excluir de estadísticas reales

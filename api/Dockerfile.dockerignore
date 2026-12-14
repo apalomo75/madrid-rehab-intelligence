@@ -1,0 +1,11 @@
+**
+!api/
+!api/__init__.py
+!api/main.py
+!api/catalog.py
+!api/requirements.lock
+!src/
+!src/madrid_rehab/
+!src/madrid_rehab/__init__.py
+!src/madrid_rehab/postal_keys.py
+!api/spatial.py

@@ -13,3 +13,16 @@ reports/*/raw/
 /reports/
 
 .streamlit/secrets.toml
+
+/web/node_modules/
+/web/.next/
+/web/*.tsbuildinfo
+/web/next-env.d.ts
+.vercel/
+*.sqlite
+*.sqlite-*
+*.db
+*.parquet
+*.pem
+*.key
+*.zip
