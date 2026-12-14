@@ -1,0 +1,47 @@
+[
+  {
+    "id": "map",
+    "name": "Mapa avanzado de rehabilitación",
+    "description": "Edificios, parcelas y documentos por municipio, con avisos cuando falte información."
+  },
+  {
+    "id": "opportunities",
+    "name": "Oportunidades de rehabilitación",
+    "description": "Comparación de zonas según la antigüedad de los edificios, su consumo y las ayudas disponibles."
+  },
+  {
+    "id": "works",
+    "name": "Obras e inspecciones",
+    "description": "Historial de obras, obligaciones de inspección y resultados documentados."
+  },
+  {
+    "id": "grants",
+    "name": "Ayudas y subvenciones",
+    "description": "Convocatorias, plazos y cantidades concedidas, con los pagos acreditados por separado."
+  },
+  {
+    "id": "professionals",
+    "name": "Empresas y profesionales",
+    "description": "Especialidades, zonas de actividad y participación documentada en obras."
+  },
+  {
+    "id": "observatory",
+    "name": "Observatorio inmobiliario y energético",
+    "description": "Evolución y comparación de las características de los edificios y su consumo energético."
+  },
+  {
+    "id": "relationships",
+    "name": "Relaciones entre inmuebles y entidades",
+    "description": "Documentos que vinculan edificios, comunidades y empresas, con las posibles coincidencias por separado."
+  },
+  {
+    "id": "figures",
+    "name": "El proyecto en cifras",
+    "description": "Qué hemos investigado, en qué municipios y qué información queda por comprobar."
+  },
+  {
+    "id": "sources",
+    "name": "Fuentes y calidad de los datos",
+    "description": "Origen y fecha de cada dato, diferencias entre documentos e información pendiente de comprobar."
+  }
+]

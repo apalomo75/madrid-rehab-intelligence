@@ -688,26 +688,12 @@ article {
   background: linear-gradient(130deg, #dceee9, #f4f7f5);
   color: #143f43;
 }
-.welcome input,
-.welcome form button {
-  display: block;
-  width: 100%;
-  border: 1px solid #809d98;
-  border-radius: 9px;
-  padding: 12px;
-  margin: 8px 0 16px;
-}
-.welcome form button {
-  color: white;
-  background: #10665c;
-  justify-content: center;
-}
 .modal details {
   padding: 14px 0;
   border-top: 1px solid #dae7e4;
 }
 .modal summary,
-.modal details a {
+.contact a {
   cursor: pointer;
   font-weight: 600;
   color: #12675e;
@@ -773,13 +759,12 @@ article {
   margin: 25px 0 8px;
   font-weight: 600;
 }
-.explore:hover,
-.welcome form button:hover {
+.explore:hover {
   background: #0b554d;
   color: white;
 }
-.welcome details {
-  margin-top: 20px;
+.welcome .profiles {
+  margin-top: 24px;
 }
 .profiles {
   justify-content: space-between;
@@ -846,9 +831,7 @@ article {
   .profiles button {
     font-size: 12px;
   }
-  .welcome input {
-    font-size: 16px;
-  }
+
   .metric {
     font-size: 12px;
   }

@@ -2,59 +2,28 @@
 import { useState } from "react";
 import { ArrowRight, Building2, MapPinned, LockKeyhole } from "lucide-react";
 
-const modules = [
-  [
-    "El proyecto en cifras",
-    "¿Cuánta información hemos reunido y qué seguimos comprobando en cada municipio?",
-  ],
-  [
-    "Observatorio",
-    "Compara la antigüedad de los edificios y su consumo energético por zona.",
-  ],
-  [
-    "Obras e inspecciones",
-    "Distingue las obligaciones de inspección de los resultados y sigue el historial de cada expediente.",
-  ],
-  [
-    "Ayudas públicas",
-    "Consulta convocatorias, plazos y cantidades concedidas. Una concesión por sí sola no acredita el pago.",
-  ],
-  [
-    "Empresas y profesionales",
-    "Busca profesionales por especialidad y zona de actividad, con los datos de contacto autorizados.",
-  ],
-  [
-    "Relaciones documentales",
-    "Descubre qué documentos vinculan una obra con un edificio o una empresa.",
-  ],
-  [
-    "Oportunidades",
-    "Combina criterios de ubicación, antigüedad y energía para comparar zonas.",
-  ],
-  [
-    "Investigación y calidad",
-    "Revisa fuentes, posibles coincidencias y datos pendientes de comprobar.",
-  ],
-];
-const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
+import tools from "./tools.json";
+
+const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL!;
 export function PrivateMenu() {
   return (
     <>
-      <h2>Área privada</h2>
+      <h2>Herramientas de análisis avanzado</h2>
       <p>
-        Herramientas en desarrollo para usuarios autorizados. Puedes solicitar
-        acceso para cuando estén disponibles.
+        Acceso restringido a usuarios autorizados de Madrid Rehab Intelligence
       </p>
-      {modules.map(([name, description]) => (
-        <details key={name}>
+      <p className="contact">
+        Para solicitar acceso, contacta con{" "}
+        <a href={"mailto:" + contact}>{contact}</a>.
+      </p>
+      {tools.map(({ id, name, description }) => (
+        <details key={id}>
           <summary>{name}</summary>
+          <p>
+            <strong>Acceso restringido.</strong> Esta herramienta aún no está
+            disponible.
+          </p>
           <p>{description}</p>
-          <p>Acceso privado · En desarrollo</p>
-          {contact && /^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(contact) ? (
-            <a href={"mailto:" + contact}>Solicitar acceso a {contact}</a>
-          ) : (
-            <small>El canal de solicitudes aún no está disponible.</small>
-          )}
         </details>
       ))}
     </>
@@ -136,36 +105,7 @@ export function Welcome({ enter }: { enter: () => void }) {
             <button className="explore" onClick={enter}>
               Explorar el mapa <ArrowRight size={18} />
             </button>
-            <small>
-              Acceso gratuito y sin cuenta. Puedes entrar directamente.
-            </small>
-            <details>
-              <summary>Entrar con correo electrónico (opcional)</summary>
-              <p>
-                Solo comprobamos el formato en este navegador para dar paso al
-                mapa. No guardamos ni enviamos el correo. No verifica tu
-                identidad ni concede acceso privado.
-              </p>
-              <form
-                autoComplete="off"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  event.currentTarget.reset();
-                  enter();
-                }}
-              >
-                <label>
-                  Correo electrónico
-                  <input
-                    type="email"
-                    required
-                    maxLength={254}
-                    pattern=".+@.+[.].+"
-                  />
-                </label>
-                <button type="submit">Entrar al mapa</button>
-              </form>
-            </details>
+            <small>Acceso gratuito, sin cuenta ni registro.</small>
             <div className="profiles">
               <button onClick={() => open("about")}>Sobre el proyecto</button>
               <button onClick={() => open("private")}>

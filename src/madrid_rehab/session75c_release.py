@@ -31,6 +31,7 @@ WEB = {
     "app/data.ts",
     "app/Map.tsx",
     "app/Access.tsx",
+    "app/tools.json",
     "app/Energy.tsx",
     "app/ParcelTiles.ts",
 }

@@ -15,6 +15,8 @@ with sync_playwright() as pw:
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("response", lambda r: calls.append(r.url) if ":8000/" in r.url and r.ok else None)
     page.goto("http://127.0.0.1:3000", wait_until="networkidle")
+    page.get_by_text("Explorar el mapa", exact=True).click()
+    page.wait_for_load_state("networkidle")
     page.screenshot(path=out / "map.png")
     expect(page.locator(".row").first).to_be_visible(timeout=12000)
     page.get_by_label("Filtrar por letra").select_option("E")

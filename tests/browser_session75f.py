@@ -25,8 +25,6 @@ with sync_playwright() as pw:
     errors = []
 
     def record(req):
-        if "visitor-test" in (req.url + str(req.post_data)):
-            errors.append("email transmitted")
         if req.url.startswith(API + "/map/tiles/"):
             active.add(req)
             metrics["max tiles"] = max(metrics["max tiles"], len(active))
@@ -46,7 +44,7 @@ with sync_playwright() as pw:
     if opt.local:
 
         def local(route):
-            url = route.request.url.replace(SITE, "http://127.0.0.1:3037").replace(
+            url = route.request.url.replace(SITE, "http://127.0.0.1:3038").replace(
                 API, "http://127.0.0.1:8036"
             )
             route.fulfill(response=p.request.get(url, headers={"Origin": SITE}))
@@ -65,25 +63,40 @@ with sync_playwright() as pw:
     def button(label):
         p.get_by_role("button", name=label, exact=True).click()
 
+    def verify_tools():
+        expect(p.locator(".modal h2")).to_have_text("Herramientas de análisis avanzado")
+        expect(p.locator(".modal summary")).to_have_text(
+            [
+                "Mapa avanzado de rehabilitación",
+                "Oportunidades de rehabilitación",
+                "Obras e inspecciones",
+                "Ayudas y subvenciones",
+                "Empresas y profesionales",
+                "Observatorio inmobiliario y energético",
+                "Relaciones entre inmuebles y entidades",
+                "El proyecto en cifras",
+                "Fuentes y calidad de los datos",
+            ]
+        )
+        contact = "apalomo75@gmail.com"
+        expect(p.locator('a[href^="mailto:"]')).to_have_attribute("href", "mailto:" + contact)
+        assert p.locator(".modal").inner_text().count(contact) == 1
+        assert not p.locator(".modal details a, input[type=email]").count()
+
     try:
         p.goto(SITE, wait_until="networkidle")
         shot("bienvenida")
         button("Sobre el proyecto")
         assert p.locator('a[href^="https://github.com/"]').count() == 1
         button("← Volver a la portada")
-        p.locator("summary").click()
-        email = p.locator("input[type=email]")
-        email.fill("invalid")
-        button("Entrar al mapa")
-        assert email.evaluate("e=>!e.validity.valid")
-        email.fill("visitor-test@example.invalid")
+        assert not p.locator("form,input").count()
+        button("Área privada")
+        verify_tools()
+        button("← Volver a la portada")
         start = perf_counter()
-        button("Entrar al mapa")
+        button("Explorar el mapa")
         p.locator(".row").first.wait_for(timeout=100000)
         metrics["first list ms"] = round(1000 * (perf_counter() - start))
-        assert p.evaluate(
-            "!JSON.stringify([localStorage,sessionStorage,document.cookie,location.href]).includes('visitor-test')"
-        )
         ready()
         shot("mapa")
         button("Cobertura")
@@ -98,14 +111,12 @@ with sync_playwright() as pw:
         assert p.locator(".modal .source").count() >= 3
         button("Cerrar")
         button("Privada")
-        modules = p.locator(".modal details")
-        assert modules.count() == 8
-        for d in modules.all():
+        verify_tools()
+        for d in p.locator(".modal details").all():
             d.locator("summary").click()
-            expect(d.locator("a")).to_be_visible()
-            assert d.locator("a").get_attribute("href") == "mailto:alexpalomo75@gmail.com"
+            expect(d.locator("strong")).to_have_text("Acceso restringido.")
             d.locator("summary").click()
-        modules.first.locator("summary").click()
+        p.locator(".modal summary").first.click()
         shot("privada")
         button("Cerrar")
         for code in ("28079", "28065", "28074"):
@@ -147,7 +158,9 @@ with sync_playwright() as pw:
         shot("movil-mapa")
         button("Privada")
         p.locator(".modal summary").first.click()
-        expect(p.locator(".modal details").first.locator("a")).to_be_visible()
+        verify_tools()
+        expect(p.locator(".modal details").first.locator("strong")).to_be_visible()
+        assert p.locator(".modal").evaluate("e => e.scrollWidth <= e.clientWidth")
         shot("movil-privada")
         assert not errors, errors
         print("OK")

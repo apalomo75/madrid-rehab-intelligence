@@ -92,12 +92,14 @@ with sync_playwright() as pw:
             pan()
         p.wait_for_timeout(190)
 
+    def start_map():
+        p.goto("http://127.0.0.1:3000", wait_until="networkidle")
+        p.get_by_text("Explorar el mapa", exact=True).click()
+
     for code in ("28079", "28065", "28074"):
         shot(
             code + "_18",
-            (lambda: p.goto("http://127.0.0.1:3000", wait_until="domcontentloaded"))
-            if code == "28079"
-            else lambda: change(code),
+            start_map if code == "28079" else lambda: change(code),
             18,
         )
         for z in (17, 16, 15):

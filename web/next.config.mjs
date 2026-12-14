@@ -16,7 +16,7 @@ if (process.env.MRI_BETA === "1" || process.env.VERCEL === "1") {
   }
 }
 
-const mailbox = "alexpalomo75@gmail.com";
+const mailbox = "apalomo75@gmail.com";
 const configured = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim();
 if (configured && configured !== mailbox) {
   throw new Error("Confirmar el cambio del correo público antes de publicar");
@@ -37,10 +37,6 @@ function profile(value, host) {
 export default {
   env: {
     NEXT_PUBLIC_API_URL: api || "http://127.0.0.1:8000",
-    NEXT_PUBLIC_EMAIL_ENTRY:
-      process.env.VERCEL === "1"
-        ? "1"
-        : process.env.NEXT_PUBLIC_EMAIL_ENTRY || "0",
     NEXT_PUBLIC_CONTACT_EMAIL: configured || mailbox,
     NEXT_PUBLIC_GITHUB_URL: profile(
       process.env.NEXT_PUBLIC_GITHUB_URL ??

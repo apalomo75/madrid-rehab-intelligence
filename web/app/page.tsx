@@ -65,9 +65,7 @@ function Grade({ p }: { p: Parcel }) {
   );
 }
 export default function Home() {
-  const [entered, enter] = useState(
-    process.env.NEXT_PUBLIC_EMAIL_ENTRY !== "1",
-  );
+  const [entered, enter] = useState(false);
   return entered ? <Explorer /> : <Welcome enter={() => enter(true)} />;
 }
 function Explorer() {

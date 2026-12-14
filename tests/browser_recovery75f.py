@@ -23,7 +23,7 @@ with sync_playwright() as pw:
                 headers={"Access-Control-Allow-Origin": site, "Retry-After": "1"},
             )
             return
-        local = path.replace(site, "http://127.0.0.1:3037").replace(api, "http://127.0.0.1:8036")
+        local = path.replace(site, "http://127.0.0.1:3038").replace(api, "http://127.0.0.1:8036")
         route.fulfill(response=page.request.get(local, headers={"Origin": site}))
 
     page.route(site + "/**", intercept)
