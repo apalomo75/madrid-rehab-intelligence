@@ -24,6 +24,7 @@ La web está desarrollada con **Next.js y Leaflet**. **FastAPI** sirve una proye
 
 | Si quieres… | Empieza aquí |
 | --- | --- |
+| Preparar el piloto privado (desactivado) | [Configuración, permisos y pruebas](docs/sesion_75g_acceso_privado.md) |
 | Ejecutar la web o comprobar el despliegue | [Guía de la web](docs/sesion_75f_web.md) · [API y despliegue](docs/sesion_75d_despliegue_beta.md) |
 | Entender los datos, los cruces y sus límites | [Fuentes](docs/fuentes_datos.md) · [Integración de certificados y Catastro](docs/integracion_ceee_catastro.md) |
 | Trabajar con los procesos Python o reproducir el visor original | [Pipeline de datos](docs/pipeline.md) · [Guía del visor Streamlit](docs/visor.md) |

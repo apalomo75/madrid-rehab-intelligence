@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+{% if path == '/area' %}<meta http-equiv="refresh" content="{{ seconds }};url=/acceso">{% endif %}
+<title>Área privada · Madrid Rehab Intelligence</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153a43;background:#eff5f4;font:16px/1.5 system-ui}
+header{background:#102f3a;color:white;padding:22px 5%;font-weight:650}header span{color:#8ad8c9}
+main{width:min(92%,860px);margin:4vh auto 12vh}.login{max-width:460px;margin:9vh auto;padding:clamp(22px,5vw,40px)}
+.login,details,.session{background:white;border-radius:16px;box-shadow:0 6px 24px #143c4209}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.16;letter-spacing:-.03em;margin:12px 0}
+a,summary,b{color:#10665c}a{display:inline-block;margin:12px 14px 0 0}
+input,button,select{font:inherit;border:1px solid #97b2b1;border-radius:9px;padding:12px;width:100%;margin:5px 0 16px}
+button{color:white;background:#076c60;font-weight:600;cursor:pointer;margin-bottom:6px}label,summary{font-weight:600}
+details,.session{padding:18px 22px;margin-top:12px}summary{cursor:pointer}.session{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small{display:block;color:#466168}.note{border-left:3px solid #008370;background:#ecf7f4;padding:12px}
+</style></head>
+<body><header>Madrid Rehab <span>Intelligence</span></header>
+{% if path != '/area' %}
+<main class="login">
+{% set titles={'/acceso':'Iniciar sesión','/activar':'Aceptar invitación','/recuperar':'Recuperar contraseña','/restablecer':'Crear nueva contraseña'} %}
+<b>Área privada</b><h1>{{ titles[path] }}</h1>
+<p>Solo para personas autorizadas.</p>
+{% if message %}<p role="status" class="note">{{ message }}</p>{% endif %}
+<form method="post" action="{{ path }}">
+<label>Correo electrónico<input name="email" type="email" autocomplete="username" maxlength="254" required></label>
+{% if path in ('/activar','/restablecer') %}
+<label>Código del correo<input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6,10}" required></label>
+<label>Nueva contraseña (mínimo 12 caracteres)<input type="password" autocomplete="new-password" name="password" minlength="12" maxlength="256" required></label>
+{% elif path=='/acceso' %}
+<label>Contraseña<input type="password" name="password" maxlength="256" autocomplete="current-password" required></label>
+{% endif %}
+<button>{{ 'Enviar código' if path=='/recuperar' else titles[path] }}</button></form>
+{% if path=='/acceso' %}<a href="/recuperar">He olvidado mi contraseña</a><a href="/activar">Tengo una invitación</a>
+{% else %}{% if path=='/recuperar' %}<a href="/restablecer">Ya tengo el código</a>{% endif %}<a href="/acceso">Volver al inicio de sesión</a>{% endif %}
+</main>
+{% else %}
+<main>
+<section class="session"><div><b>{{ 'Propietario' if owner else 'Lector privado' }}</b><small>Sesión activa · Caduca en {{ (seconds+59)//60 }} min desde esta carga</small></div><form action="/salir" method="post"><button>Cerrar sesión</button></form></section>
+<h1>Herramientas de análisis avanzado</h1>
+<p>Abre cada apartado para consultar su disponibilidad.</p>
+{% for tool in tools %}
+<details {% if search and tool.id=='map' %}open{% endif %}><summary>{{ tool.name }}</summary>
+{% if tool.id=='map' and towns %}
+<p>Elige un municipio. El directorio no garantiza que haya datos de sus edificios.</p>
+<form action="/municipios" method="post"><label>Buscar por nombre<input name="q" value="{{ query }}" maxlength="100"></label><button>Buscar</button></form>
+{% if matches %}
+<form action="/municipios" method="post"><input type="hidden" name="q" value="{{ query }}"><label>Municipio<select name="code">{% for row in matches %}<option value="{{ row.code }}" {% if row==selected %}selected{% endif %}>{{ row.name }}</option>{% endfor %}</select></label><button>Seleccionar</button></form>
+{% else %}<p>No hay coincidencias. Prueba con otra parte del nombre.</p>{% endif %}
+{% if selected %}<h2>{{ selected.name }}</h2><p class="note">Límite municipal y capas privadas sin conectar. La cobertura de parcelas y documentos está pendiente de comprobar.</p>{% endif %}
+{% elif tool.id=='figures' and numbers %}
+{% for key,label in labels.items() %}{% set n=numbers.get(key) %}
+{% if n %}<details><summary>{{ label }} · {{ "{:,}".format(n.count).replace(",",".") }}</summary><p>{{ n.area }} · {{ n.date }}</p><p>{{ n.basis }}</p></details>
+{% else %}<p>{{ label }} · Sin cifra revisada</p>{% endif %}
+{% endfor %}
+{% else %}<p>{{ tool.description }}</p><small>Consulta aún no disponible.</small>{% endif %}
+</details>
+{% endfor %}
+</main>
+{% endif %}
+</body></html>
