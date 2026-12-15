@@ -394,9 +394,7 @@ function Explorer() {
                 </div>
               </dl>
               <p className="caution">
-                Solo se muestra la letra del último certificado de edificio
-                completo con fecha única. Una vivienda individual no califica
-                toda la parcela.
+                (Una vivienda individual no califica toda la parcela.)
               </p>
               <details open>
                 <summary>Evidencias y fuentes</summary>
