@@ -64,6 +64,66 @@ function Grade({ p }: { p: Parcel }) {
     </span>
   );
 }
+type Certificate = {
+  scope: "whole_building" | "individual_unit" | "commercial_unit" | "unknown";
+  grade: string | null;
+  observed: string | null;
+};
+function CertificateDetails({ parcel }: { parcel: Parcel }) {
+  const [open, setOpen] = useState(false);
+  const [rows, setRows] = useState<Certificate[] | null>();
+  useEffect(() => {
+    if (!open || !parcel.total || rows !== undefined) return;
+    const c = new AbortController();
+    get<{ certificates?: Certificate[] }>("/parcels/" + parcel.id + "/energy", c.signal)
+      .then((result) => {
+        if (!c.signal.aborted) setRows(result.certificates ?? null);
+      })
+      .catch(() => {
+        if (!c.signal.aborted) setRows(null);
+      });
+    return () => c.abort();
+  }, [open, parcel.id, parcel.total, rows]);
+  const labels = {
+    whole_building: "Edificio completo",
+    individual_unit: "Vivienda",
+    commercial_unit: "Local",
+    unknown: "Ámbito no especificado",
+  };
+  return (
+    <details className="counts" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>Certificados vinculados: {parcel.total}</summary>
+      {!parcel.total ? (
+        <p>No hay certificados vinculados en este catálogo.</p>
+      ) : rows === undefined ? (
+        <p>Cargando certificados…</p>
+      ) : rows?.length ? (
+        <ol>
+          {rows.map((row, i) => (
+            <li key={i}>
+              <b>{row.grade ? "Letra " + row.grade : "Sin letra registrada"}</b>
+              {" · " + labels[row.scope]}
+              {row.observed && " · " + row.observed}
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <>
+          {parcel.grade && (
+            <p>
+              <b>Letra {parcel.grade}</b> · Edificio completo
+              {parcel.observed && " · " + parcel.observed}
+            </p>
+          )}
+          {(!parcel.grade || parcel.total > 1) && (
+            <p>El catálogo aún no muestra el detalle de todos los certificados.</p>
+          )}
+        </>
+      )}
+    </details>
+  );
+}
+
 export default function Home() {
   const [entered, enter] = useState(false);
   return entered ? <Explorer /> : <Welcome enter={() => enter(true)} />;
@@ -383,31 +443,13 @@ function Explorer() {
                   </small>
                 </div>
               </div>
-              <details key={selected.id} className="counts">
-                <summary>Certificados vinculados: {selected.total}</summary>
-                {selected.total > 0 ? (
-                  <p>
-                    <a
-                      href="https://gestiona.comunidad.madrid/reee_etiqueta/showBuscadorEtiqueta.jsf"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Consultar etiquetas en el registro oficial ↗
-                    </a>
-                  </p>
-                ) : (
-                  <p>No hay certificados vinculados en este catálogo.</p>
-                )}
-              </details>
+              <CertificateDetails key={selected.id} parcel={selected} />
               <dl className="counts">
                 <div>
                   <dt>De edificio completo</dt>
                   <dd>{selected.whole}</dd>
                 </div>
               </dl>
-              <p className="caution">
-                (Una vivienda individual no califica toda la parcela.)
-              </p>
               <details open>
                 <summary>Evidencias y fuentes</summary>
                 <Sources rows={sources} />
