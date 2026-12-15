@@ -385,7 +385,19 @@ function Explorer() {
               </div>
               <details key={selected.id} className="counts">
                 <summary>Certificados vinculados: {selected.total}</summary>
-                <p>No disponible en el catálogo público</p>
+                {selected.total > 0 ? (
+                  <p>
+                    <a
+                      href="https://gestiona.comunidad.madrid/reee_etiqueta/showBuscadorEtiqueta.jsf"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Consultar etiquetas en el registro oficial ↗
+                    </a>
+                  </p>
+                ) : (
+                  <p>No hay certificados vinculados en este catálogo.</p>
+                )}
               </details>
               <dl className="counts">
                 <div>
