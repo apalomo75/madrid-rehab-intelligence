@@ -54,6 +54,15 @@ export function About() {
         FastAPI y Leaflet sobre mapas de OpenStreetMap.
       </p>
       <div className="profiles">
+        {process.env.NEXT_PUBLIC_GITHUB_URL && (
+          <a
+            href={process.env.NEXT_PUBLIC_GITHUB_URL}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Ver en GitHub ↗
+          </a>
+        )}
         {process.env.NEXT_PUBLIC_LINKEDIN_URL && (
           <a
             href={process.env.NEXT_PUBLIC_LINKEDIN_URL}
