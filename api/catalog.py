@@ -40,7 +40,7 @@ class Catalog:
             raise ValueError("Esquema incorrecto")
         self.info = json.loads(self.rows("select info from metadata")[0]["info"])
         self.info["revision"] = (pin or meta["sha256"])[:16]
-        if self.info["version"] != "75.2":
+        if self.info["version"] not in {"75.2", "75.3"}:
             raise ValueError("Versión incompatible")
 
         self.map = Spatial(self)
@@ -52,6 +52,14 @@ class Catalog:
             db.execute("pragma query_only=on")
             db.execute("pragma trusted_schema=off")
             return [dict(r) for r in db.execute(sql, params)]
+
+    def energy_certificates(self, ref):
+        if self.info["version"] == "75.2":
+            return None
+        return self.rows(
+            "select scope,grade,observed from energy_certificate where parcel_id=? order by position",
+            (ref,),
+        )
 
     def cities(self, q):
         key = normalize(q)

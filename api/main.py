@@ -185,7 +185,11 @@ def parcel(ref: Ref):
 @app.get("/parcels/{ref}/energy")
 def energy(ref: Ref):
     r = item(ref)
-    return {k: r[k] for k in ("id", "total", "whole", "grade", "observed")}
+    result = {k: r[k] for k in ("id", "total", "whole", "grade", "observed")}
+    detail = app.state.catalog.energy_certificates(ref)
+    if detail is not None:
+        result["certificates"] = detail
+    return result
 
 
 @app.get("/parcels/{ref}/evidence")
