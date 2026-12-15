@@ -385,11 +385,11 @@ function Explorer() {
                   </small>
                 </div>
               </div>
+              <details key={selected.id} className="counts">
+                <summary>Certificados vinculados: {selected.total}</summary>
+                <p>No disponible en el catálogo público</p>
+              </details>
               <dl className="counts">
-                <div>
-                  <dt>Certificados vinculados</dt>
-                  <dd>{selected.total}</dd>
-                </div>
                 <div>
                   <dt>De edificio completo</dt>
                   <dd>{selected.whole}</dd>
