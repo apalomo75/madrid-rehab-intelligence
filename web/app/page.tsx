@@ -364,9 +364,7 @@ function Explorer() {
                   ? title(selected.match || selected.address || "")
                   : "Parcela en " + name}
               </h2>
-              <small>
-                {selected.id} · {name}
-              </small>
+              <small>{name}</small>
               <small>
                 El marcador indica un punto interior de la parcela.
                 {!selected.address && " Sin dirección postal confirmada."}
