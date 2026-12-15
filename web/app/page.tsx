@@ -90,32 +90,46 @@ function CertificateDetails({ parcel }: { parcel: Parcel }) {
     commercial_unit: "Local",
     unknown: "Ámbito no especificado",
   };
+  const items: Certificate[] = rows ?? (parcel.grade && parcel.total > 0
+    ? [{ scope: "whole_building", grade: parcel.grade, observed: parcel.observed }]
+    : []);
   return (
     <details className="counts" onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary>Certificados vinculados: {parcel.total}</summary>
       {!parcel.total ? (
         <p>No hay certificados vinculados en este catálogo.</p>
       ) : rows === undefined ? (
-        <p>Cargando certificados…</p>
-      ) : rows?.length ? (
-        <ol>
-          {rows.map((row, i) => (
-            <li key={i}>
-              <b>{row.grade ? "Letra " + row.grade : "Sin letra registrada"}</b>
-              {" · " + labels[row.scope]}
-              {row.observed && " · " + row.observed}
-            </li>
-          ))}
-        </ol>
+        <p role="status">Cargando certificados…</p>
       ) : (
         <>
-          {parcel.grade && (
-            <p>
-              <b>Letra {parcel.grade}</b> · Edificio completo
-              {parcel.observed && " · " + parcel.observed}
-            </p>
-          )}
-          {(!parcel.grade || parcel.total > 1) && (
+          {items.map((row, i) => (
+            <details
+              key={i}
+              style={{
+                border: "1px solid #dce8e7",
+                borderRadius: 8,
+                marginTop: 8,
+                padding: "8px 12px",
+              }}
+            >
+              <summary style={{ cursor: "pointer" }}>
+                {rows ? "Certificado " + (i + 1) : "Certificado de edificio disponible"}
+                {" · "}
+                <b>{row.grade ? "Letra " + row.grade : "Sin letra registrada"}</b>
+              </summary>
+              <dl className="counts">
+                <div>
+                  <dt>Ámbito</dt>
+                  <dd>{labels[row.scope]}</dd>
+                </div>
+                <div>
+                  <dt>Fecha registrada</dt>
+                  <dd>{row.observed || "No disponible"}</dd>
+                </div>
+              </dl>
+            </details>
+          ))}
+          {items.length < parcel.total && (
             <p>El catálogo aún no muestra el detalle de todos los certificados.</p>
           )}
         </>
